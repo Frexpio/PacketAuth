@@ -2,7 +2,7 @@ package ru.niksne.packetauth.client;
 
 import ru.niksne.packetauth.ConfigManager;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 
 import java.io.File;
@@ -13,19 +13,14 @@ public class MigrateConfig {
     public MigrateConfig(ConfigManager config) {
         try {
             if (serversDatFile.exists()) {
-                NbtCompound nbt = NbtIo.read(serversDatFile.toPath());
-                assert nbt != null;
-                for (String key: nbt.getKeys()) {
+                CompoundTag nbt = NbtIo.read(serversDatFile.toPath());
+                for (String key: nbt.keySet()) {
                     config.addString(
                             key,
-                            Objects.requireNonNull(
-                                    Objects.requireNonNull(
-                                            NbtIo.read(serversDatFile.toPath())
-                                    ).get(key)
-                            ).asString()
+                            Objects.requireNonNull(nbt.get(key)).getAsString()
                     );
-                serversDatFile.delete();
                 }
+                serversDatFile.delete();
             }
         } catch (Exception e) {
             e.printStackTrace();

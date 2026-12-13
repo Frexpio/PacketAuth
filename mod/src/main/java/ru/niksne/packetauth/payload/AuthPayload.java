@@ -1,21 +1,22 @@
 package ru.niksne.packetauth.payload;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 
-public record AuthPayload(String token) implements CustomPayload {
-    public static final CustomPayload.Id<AuthPayload> ID = new CustomPayload.Id<>(Identifier.of("packetauth", "auth"));
+public record AuthPayload(String token) implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<AuthPayload> TYPE =
+            new CustomPacketPayload.Type<>(Identifier.parse("packetauth:auth"));
 
-    public static final PacketCodec<RegistryByteBuf, AuthPayload> CODEC = PacketCodec.tuple(
-            PacketCodecs.STRING, AuthPayload::token,
+    public static final StreamCodec<RegistryFriendlyByteBuf, AuthPayload> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, AuthPayload::token,
             AuthPayload::new
     );
 
     @Override
-    public CustomPayload.Id<? extends CustomPayload> getId() {
-        return ID;
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }

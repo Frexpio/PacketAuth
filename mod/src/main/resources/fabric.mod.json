@@ -37,8 +37,8 @@
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
-    "minecraft": ">=${minecraft_version} <=${max_minecraft_version}",
-    "java": ">=17"
+    "minecraft": ">=${min_minecraft_version} <=${max_minecraft_version}",
+    "java": ">=25"
   },
   "suggests": {
     "modmenu": "*"
