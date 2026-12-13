@@ -1,0 +1,36 @@
+name: Build mod and plugin
+
+on:
+  push:
+    branches:
+      - 1.20.5-1.21.5
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+
+      - name: Build mod and plugin
+        run: bash ./gradlew :mod:build :plugin:build
+
+      - name: Upload mod and plugin JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: PacketAuth-jars
+          path: |
+            mod/build/libs/*.jar
+            plugin/build/libs/*.jar
+          if-no-files-found: error
