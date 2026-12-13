@@ -10,3 +10,18 @@ dependencies {
     compileOnly 'org.yaml:snakeyaml:2.0'
     implementation 'com.mysql:mysql-connector-j:8.1.0'
 }
+
+def targetJavaVersion = 25
+java {
+    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+    sourceCompatibility = javaVersion
+    targetCompatibility = javaVersion
+    if (JavaVersion.current() < javaVersion) {
+        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = targetJavaVersion
+    options.encoding = "UTF-8"
+}

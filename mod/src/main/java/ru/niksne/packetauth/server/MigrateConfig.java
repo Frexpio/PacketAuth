@@ -2,7 +2,7 @@ package ru.niksne.packetauth.server;
 
 import ru.niksne.packetauth.ConfigManager;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 
 import java.io.File;
@@ -13,36 +13,20 @@ public class MigrateConfig {
     public MigrateConfig(ConfigManager config, ConfigManager tokens) {
         try {
             if (configDatFile.exists()) {
+                CompoundTag oldConfig = NbtIo.read(configDatFile.toPath());
                 config.putString(
                         "kick.message",
-                        Objects.requireNonNull(
-                                Objects.requireNonNull(
-                                        NbtIo.read(configDatFile.toPath())
-                                ).get("kick-message")
-                        ).asString()
+                        Objects.requireNonNull(oldConfig.get("kick-message")).getAsString()
                 );
                 config.putString(
                         "kick.delay",
-                        Objects.requireNonNull(
-                            Objects.requireNonNull(
-                                    NbtIo.read(configDatFile.toPath())
-                            ).get("kick-delay")
-                    ).asString()
+                        Objects.requireNonNull(oldConfig.get("kick-delay")).getAsString()
                 );
-                for (String key: Objects.requireNonNull(
-                        (NbtCompound) Objects.requireNonNull(
-                                NbtIo.read(configDatFile.toPath())
-                        ).get("tokens")
-                ).getKeys()) {
+                CompoundTag oldTokens = oldConfig.getCompoundOrEmpty("tokens");
+                for (String key: oldTokens.keySet()) {
                     tokens.addString(
                             key,
-                            Objects.requireNonNull(
-                                    Objects.requireNonNull(
-                                            (NbtCompound) Objects.requireNonNull(
-                                                    NbtIo.read(configDatFile.toPath())
-                                            ).get("tokens")
-                                    ).get(key)
-                            ).asString()
+                            Objects.requireNonNull(oldTokens.get(key)).getAsString()
                     );
                 }
                 configDatFile.delete();

@@ -12,3 +12,5 @@ Packet Auth is a project that provides additional security for your server by au
 - Customizable configuration options
 
 Enjoy your secure server with Packet Auth!
+
+The Fabric mod and Paper plugin target Minecraft 26.3 and 26.4 and require Java 25.

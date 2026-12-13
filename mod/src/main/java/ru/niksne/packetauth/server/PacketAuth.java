@@ -6,8 +6,8 @@ import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
 import ru.niksne.packetauth.payload.AuthPayload;
 import ru.niksne.packetauth.payload.TokenPayload;
 
@@ -28,9 +28,9 @@ public final class PacketAuth implements DedicatedServerModInitializer, ServerPl
 
     @Override
     public void onInitializeServer() {
-        PayloadTypeRegistry.playC2S().register(AuthPayload.ID, AuthPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(TokenPayload.ID, TokenPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(AuthPayload.ID, this);
+        PayloadTypeRegistry.serverboundPlay().register(AuthPayload.TYPE, AuthPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(TokenPayload.TYPE, TokenPayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(AuthPayload.TYPE, this);
 
         new MigrateConfig(config, tokens);
         Utils.checkAutogen(config);
@@ -40,17 +40,17 @@ public final class PacketAuth implements DedicatedServerModInitializer, ServerPl
         if (Utils.checkTokenDisabling(config, db)) disabled = new ConfigManager(FabricLoader.getInstance().getGameDir() + "/config/PacketAuth","disabled_tokens", "empty");
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            ServerPlayerEntity player = handler.getPlayer();
+            ServerPlayer player = handler.getPlayer();
             LoginPreparer preparer = new LoginPreparer(config, db, outdated, player.getName().getString(), handler.getLatency());
             outdated = preparer.getOutdated();
             db = preparer.getDb();
             preparer.getService().scheduleWithFixedDelay(
                 () -> {
                     preparer.getService().shutdown();
-                    if (!player.isDisconnected()) {
+                    if (player.connection.isAcceptingMessages()) {
                         LoginChecker checker = new LoginChecker(preparer, player.getName().getString(), config, db, disabled, tokens, verified);
                         switch (checker.getAction()) {
-                            case "kick" -> player.networkHandler.disconnect(Text.of(checker.getReason().replace("&", "§")));
+                            case "kick" -> player.connection.disconnect(Component.literal(checker.getReason().replace("&", "§")));
                             case "send_token" -> ServerPlayNetworking.send(player, new TokenPayload(checker.getToken()));
                             case "pass" -> verified.remove(player.getName().getString());
                         }
