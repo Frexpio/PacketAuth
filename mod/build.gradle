@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
+    id 'fabric-loom' version '1.19.7'
 }
 
 version = project.mod_version
@@ -16,8 +16,8 @@ dependencies {
     shade 'org.yaml:snakeyaml:2.0'
     compileOnly 'org.yaml:snakeyaml:2.0'
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
 processResources {
